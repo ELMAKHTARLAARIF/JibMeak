@@ -17,6 +17,7 @@ target/
 .idea
 *.iws
 *.iml
+.env
 *.ipr
 
 ### NetBeans ###
@@ -31,3 +32,4 @@ build/
 
 ### VS Code ###
 .vscode/
+.env

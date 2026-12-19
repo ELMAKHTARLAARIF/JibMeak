@@ -1,0 +1,51 @@
+
+services:
+
+  # PostgreSQL + PostGIS
+  db:
+    image: postgis/postgis:16-3.5
+    container_name: jibmeak-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: jibmeak
+      POSTGRES_USER: jibmeak_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    ports:
+      - "5434:5432"
+
+    volumes:
+      - jibmeak_postgres_data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jibmeak_user -d jibmeak"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Spring Boot Backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: jibmeak-backend
+    restart: unless-stopped
+
+    ports:
+      - "8083:8083"
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/jibmeak
+      SPRING_DATASOURCE_USERNAME: jibmeak_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  jibmeak_postgres_data:

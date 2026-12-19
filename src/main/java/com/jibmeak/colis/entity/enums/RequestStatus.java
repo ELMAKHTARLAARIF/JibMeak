@@ -1,0 +1,6 @@
+package com.jibmeak.colis.entity.enums;
+
+public enum RequestStatus {
+    DRAFT, PENDING, OFFERED, ACCEPTED, CONFIRMED, IN_PROGRESS, PURCHASE_AUTHORIZED,
+    PURCHASED, ARRIVED, COMPLETED, CANCELLED, REJECTED, DISPUTED
+}
