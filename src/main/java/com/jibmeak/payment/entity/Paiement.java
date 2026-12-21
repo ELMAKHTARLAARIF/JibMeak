@@ -1,11 +1,14 @@
 package com.jibmeak.payment.entity;
 
-import com.jibmeak.reservation.entity.Reservation;
 import com.jibmeak.payment.entity.enums.MethodePaiement;
 import com.jibmeak.payment.entity.enums.StatutPaiement;
+import com.jibmeak.remboursement.entity.Remboursement;
+import com.jibmeak.reservation.entity.Reservation;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.*;
 
 @Entity
@@ -37,8 +40,8 @@ public class Paiement {
     @Column(nullable = false)
     private StatutPaiement statut = StatutPaiement.EN_ATTENTE;
 
-    private String referenceExterne;   // id de la transaction / de la commande chez le prestataire
-    private String referenceCapture;   // PayPal : id de la capture (necessaire pour rembourser)
+    private String referenceExterne;
+    private String referenceCapture;
     private String messageErreur;
 
     @Column(name = "date_creation")
@@ -46,13 +49,12 @@ public class Paiement {
     private LocalDateTime datePaiement;
     private LocalDateTime dateRemboursement;
 
+    // Paiement (composition) 1 --- 0..* Remboursement
+    @OneToMany(mappedBy = "paiement", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Remboursement> remboursements = new ArrayList<>();
+
     @PrePersist
     void onCreate() {
         date = LocalDateTime.now();
-    }
-
-    public BigDecimal calculerTotal() {
-        total = prixProduit.add(fraisService).add(fraisPlateforme).add(fraisSupplementaires);
-        return total;
     }
 }
