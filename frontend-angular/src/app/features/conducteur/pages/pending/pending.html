@@ -1,0 +1,59 @@
+<div class="pending-container">
+  <div class="pending-card">
+
+    @if (user?.statutVerification === 'REFUSE') {
+      <div class="status-icon">❌</div>
+
+      <h1>Votre demande a été refusée</h1>
+
+      <p class="welcome">
+        Bonjour {{ user?.nomComplet || 'Conducteur' }},
+      </p>
+
+      <p>
+        Nous sommes désolés. Après examen de votre dossier,
+        notre équipe n'a pas validé votre inscription conducteur.
+      </p>
+
+      <div class="status-box">
+        <span class="status-dot"></span>
+        <strong>Statut : REFUSÉ</strong>
+      </div>
+
+      <p class="information">
+        Vous pouvez contacter notre équipe pour obtenir
+        davantage d'informations.
+      </p>
+    } @else {
+      <div class="status-icon">⏳</div>
+
+      <h1>Votre compte est en attente de validation</h1>
+
+      <p class="welcome">
+        Bonjour {{ user?.nomComplet || 'Conducteur' }},
+      </p>
+
+      <p>
+        Votre inscription sur JibMeak a bien été enregistrée.
+        Notre équipe examine actuellement vos informations
+        et vos documents.
+      </p>
+
+      <div class="status-box">
+        <span class="status-dot"></span>
+        <strong>Statut : EN ATTENTE</strong>
+      </div>
+
+      <p class="information">
+        Dès que votre compte sera vérifié par notre équipe,
+        vous pourrez accéder à votre tableau de bord conducteur
+        et publier vos trajets.
+      </p>
+    }
+
+    <button type="button" (click)="logout()">
+      Se déconnecter
+    </button>
+
+  </div>
+</div>

@@ -1,0 +1,145 @@
+
+<div class="register-container">
+  <div class="register-card">
+
+    <div class="register-header">
+      <h1>Créer un compte JibMeak</h1>
+      <p>Rejoignez notre communauté et voyagez autrement.</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="submit()">
+
+      <div class="form-group">
+        <label>Type de compte</label>
+        <select
+          formControlName="typeCompte"
+          (change)="onTypeChange()">
+          <option value="CLIENT">Client</option>
+          <option value="CONDUCTEUR">Conducteur</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Nom complet</label>
+        <input
+          type="text"
+          formControlName="nomComplet"
+          placeholder="Prénom et nom">
+      </div>
+
+      <div class="form-group">
+        <label>Adresse e-mail</label>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="exemple@email.com">
+      </div>
+
+      <div class="form-group">
+        <label>Téléphone</label>
+        <input
+          type="tel"
+          formControlName="telephone"
+          placeholder="+212 6XXXXXXXX">
+      </div>
+
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="Minimum 8 caractères">
+      </div>
+
+      <div class="form-group">
+        <label>Confirmer le mot de passe</label>
+        <input
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="Confirmer votre mot de passe">
+      </div>
+
+      @if (isConducteur) {
+        <div class="driver-section">
+          <h2>Informations du conducteur</h2>
+          <p>Ces informations seront vérifiées par notre équipe.</p>
+
+          <div class="form-group">
+            <label>URL de la pièce d'identité</label>
+            <input
+              type="url"
+              formControlName="pieceIdentiteUrl"
+              placeholder="https://...">
+          </div>
+
+          <div class="form-group">
+            <label>URL du permis de conduire</label>
+            <input
+              type="url"
+              formControlName="permisUrl"
+              placeholder="https://...">
+          </div>
+
+          <div class="form-group">
+            <label>Marque du véhicule</label>
+            <input
+              type="text"
+              formControlName="vehiculeMarque"
+              placeholder="Exemple : Renault">
+          </div>
+
+          <div class="form-group">
+            <label>Modèle du véhicule</label>
+            <input
+              type="text"
+              formControlName="vehiculeModele"
+              placeholder="Exemple : Clio">
+          </div>
+
+          <div class="form-group">
+            <label>Immatriculation</label>
+            <input
+              type="text"
+              formControlName="plaque"
+              placeholder="Numéro d'immatriculation">
+          </div>
+
+          <div class="form-group">
+            <label>Capacité maximale (kg)</label>
+            <input
+              type="number"
+              formControlName="capaciteMaxKg"
+              min="1"
+              placeholder="Exemple : 500">
+          </div>
+
+          <div class="pending-notice">
+            Votre compte conducteur sera en attente de vérification
+            après votre inscription.
+          </div>
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        [disabled]="loading">
+        {{ loading ? 'Inscription en cours...' : 'Créer mon compte' }}
+      </button>
+
+    </form>
+
+    <div class="register-footer">
+      <p>
+        Vous avez déjà un compte ?
+        <a routerLink="/login">Se connecter</a>
+      </p>
+    </div>
+
+  </div>
+</div>

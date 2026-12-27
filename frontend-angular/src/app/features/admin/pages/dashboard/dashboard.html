@@ -1,0 +1,94 @@
+<div class="admin-container">
+  <header class="admin-header">
+    <div>
+      <h1>JibMeak</h1>
+      <p>Administration</p>
+    </div>
+
+    <button class="logout-button" (click)="logout()">
+      Déconnexion
+    </button>
+  </header>
+
+  <main class="admin-content">
+    <section class="welcome-section">
+      <h2>Tableau de bord administrateur</h2>
+      <p>Gérez les demandes de vérification des conducteurs.</p>
+    </section>
+
+    <section class="requests-section">
+      <div class="section-heading">
+        <h3>Demandes en attente</h3>
+        <span class="count">{{ conducteurs.length }}</span>
+      </div>
+
+      @if (errorMessage) {
+        <div class="error-message">{{ errorMessage }}</div>
+      }
+
+      @if (loading) {
+        <p class="loading">Chargement des demandes...</p>
+      } @else if (conducteurs.length === 0) {
+        <div class="empty-state">
+          <h3>Aucune demande en attente</h3>
+          <p>Toutes les demandes de vérification ont été traitées.</p>
+        </div>
+      } @else {
+        <div class="conducteur-list">
+          @for (conducteur of conducteurs; track conducteur.id) {
+            <article class="conducteur-card">
+              <div class="conducteur-info">
+                <h3>{{ conducteur.nomComplet }}</h3>
+                <p>{{ conducteur.email }}</p>
+                <p>{{ conducteur.telephone }}</p>
+
+                <div class="vehicle-info">
+                  <h4>Informations du véhicule</h4>
+                  <p>
+                    {{ conducteur.vehiculeMarque }}
+                    {{ conducteur.vehiculeModele }}
+                  </p>
+                  <p>Plaque : {{ conducteur.plaque }}</p>
+                  <p>Capacité : {{ conducteur.capaciteMaxKg }} kg</p>
+                </div>
+
+                <div class="documents">
+                  <h4>Documents fournis</h4>
+                  <a
+                    [href]="conducteur.pieceIdentiteUrl"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Voir la pièce d'identité
+                  </a>
+
+                  <a
+                    [href]="conducteur.permisUrl"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Voir le permis de conduire
+                  </a>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button
+                  class="approve-button"
+                  [disabled]="processingId === conducteur.id"
+                  (click)="approveConducteur(conducteur)">
+                  {{ processingId === conducteur.id ? 'Traitement...' : 'Approuver' }}
+                </button>
+
+                <button
+                  class="reject-button"
+                  [disabled]="processingId === conducteur.id"
+                  (click)="rejectConducteur(conducteur)">
+                  Refuser
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </main>
+</div>

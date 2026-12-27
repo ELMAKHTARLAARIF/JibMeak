@@ -1,0 +1,64 @@
+<div class="dashboard-container">
+  @if (loading) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Chargement de votre espace conducteur...</p>
+    </div>
+  } @else if (user) {
+    <header class="dashboard-header">
+      <div>
+        <h1>JibMeak</h1>
+        <p>Espace conducteur</p>
+      </div>
+
+      <button class="logout-button" (click)="logout()">
+        Déconnexion
+      </button>
+    </header>
+
+    <main class="dashboard-content">
+      <section class="welcome-section">
+        <h2>Bonjour {{ user.nomComplet }} 👋</h2>
+        <p>Bienvenue dans votre espace conducteur.</p>
+      </section>
+
+      <section class="verification-card">
+        <div class="status-icon">✓</div>
+        <div>
+          <h3>Compte vérifié</h3>
+          <p>Votre compte conducteur est validé. Vous pouvez accéder à votre espace.</p>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="dashboard-card">
+          <div class="card-icon">🚗</div>
+          <h3>Mes trajets</h3>
+          <p>Consultez et gérez vos trajets.</p>
+          <button disabled>Prochainement</button>
+        </article>
+
+        <article class="dashboard-card">
+          <div class="card-icon">📦</div>
+          <h3>Réservations</h3>
+          <p>Retrouvez les réservations liées à vos trajets.</p>
+          <button disabled>Prochainement</button>
+        </article>
+
+        <article class="dashboard-card">
+          <div class="card-icon">💰</div>
+          <h3>Mes revenus</h3>
+          <p>Suivez vos gains et votre activité.</p>
+          <button disabled>Prochainement</button>
+        </article>
+
+        <article class="dashboard-card">
+          <div class="card-icon">👤</div>
+          <h3>Mon profil</h3>
+          <p>Consultez vos informations personnelles.</p>
+          <p class="profile-email">{{ user.email }}</p>
+        </article>
+      </section>
+    </main>
+  }
+</div>

@@ -1,0 +1,235 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f5f7fb;
+  color: #1e293b;
+  font-family: Arial, sans-serif;
+}
+
+.admin-container {
+  min-height: 100vh;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 7%;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-header h1 {
+  margin: 0;
+  color: #2563eb;
+  font-size: 26px;
+}
+
+.admin-header p {
+  margin: 5px 0 0;
+  color: #64748b;
+}
+
+.logout-button {
+  padding: 11px 20px;
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  background: #fff;
+  color: #dc2626;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background: #dc2626;
+  color: #fff;
+}
+
+.admin-content {
+  width: min(1100px, 86%);
+  margin: 40px auto;
+}
+
+.welcome-section {
+  margin-bottom: 30px;
+}
+
+.welcome-section h2 {
+  margin: 0 0 10px;
+  font-size: 28px;
+}
+
+.welcome-section p {
+  color: #64748b;
+}
+
+.requests-section {
+  padding: 25px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.section-heading h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 20px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.conducteur-list {
+  display: grid;
+  gap: 20px;
+}
+
+.conducteur-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 25px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.conducteur-info {
+  min-width: 0;
+}
+
+.conducteur-info h3 {
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+
+.conducteur-info p {
+  margin: 7px 0;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.vehicle-info,
+.documents {
+  margin-top: 20px;
+}
+
+.vehicle-info h4,
+.documents h4 {
+  margin-bottom: 10px;
+}
+
+.documents {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.documents a {
+  color: #2563eb;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.documents a:hover {
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 125px;
+}
+
+.actions button {
+  padding: 11px 15px;
+  border: none;
+  border-radius: 7px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.approve-button {
+  background: #16a34a;
+}
+
+.approve-button:hover:not(:disabled) {
+  background: #15803d;
+}
+
+.reject-button {
+  background: #dc2626;
+}
+
+.reject-button:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.error-message {
+  padding: 13px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.loading,
+.empty-state {
+  padding: 35px 15px;
+  text-align: center;
+  color: #64748b;
+}
+
+.empty-state h3 {
+  color: #1e293b;
+}
+
+@media (max-width: 700px) {
+  .admin-header {
+    padding: 18px 5%;
+  }
+
+  .admin-content {
+    width: 90%;
+    margin: 25px auto;
+  }
+
+  .requests-section {
+    padding: 17px;
+  }
+
+  .conducteur-card {
+    flex-direction: column;
+  }
+
+  .actions {
+    flex-direction: row;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+}

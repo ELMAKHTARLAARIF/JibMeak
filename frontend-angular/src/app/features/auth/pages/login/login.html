@@ -1,0 +1,56 @@
+
+<div class="login-container">
+  <div class="login-card">
+
+    <div class="login-header">
+      <h1>Bienvenue sur JibMeak</h1>
+      <p>Connectez-vous à votre compte</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="submit()">
+
+      <div class="form-group">
+        <label>Adresse e-mail</label>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="exemple@email.com"
+          autocomplete="email">
+        @if (
+          loginForm.get('email')?.touched &&
+          loginForm.get('email')?.invalid
+          ) {
+          <small>Veuillez saisir une adresse e-mail valide.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="Votre mot de passe"
+          autocomplete="current-password">
+      </div>
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
+      </button>
+
+    </form>
+
+    <div class="login-footer">
+      <p>
+        Vous n'avez pas encore de compte ?
+        <a routerLink="/register">Créer un compte</a>
+      </p>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,91 @@
+services:
+
+  # PostgreSQL + PostGIS (JibMeak business data)
+  db:
+    image: postgis/postgis:16-3.5
+    container_name: jibmeak-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jibmeak
+      POSTGRES_USER: jibmeak_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - jibmeak_postgres_data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - jibmeak-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jibmeak_user -d jibmeak"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  # PostgreSQL used only by Keycloak
+  keycloak-db:
+    image: postgres:16
+    container_name: jibmeak-keycloak-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${KC_DB_NAME}
+      POSTGRES_USER: ${KC_DB_USER}
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD}
+    volumes:
+      - keycloak_db_data:/var/lib/postgresql/data
+    networks:
+      - jibmeak-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${KC_DB_USER} -d ${KC_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Keycloak identity provider (local development)
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: jibmeak-keycloak
+    restart: unless-stopped
+    command: start-dev
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/${KC_DB_NAME}
+      KC_DB_USERNAME: ${KC_DB_USER}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "${KC_PORT:-8081}:8080"
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    networks:
+      - jibmeak-net
+  # Spring Boot backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jibmeak-backend
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/jibmeak
+      SPRING_DATASOURCE_USERNAME: jibmeak_user
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - jibmeak-net
+
+networks:
+  jibmeak-net:
+    driver: bridge
+
+volumes:
+  jibmeak_postgres_data:
+  keycloak_db_data:
