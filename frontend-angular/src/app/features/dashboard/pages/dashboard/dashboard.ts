@@ -16,13 +16,11 @@ export class Dashboard {
     return this.authService.getUser()?.nomComplet ?? 'Utilisateur';
   }
 
-  logout(): void {
-    this.authService.logout().subscribe({
-      next: () => this.router.navigate(['/login']),
-      error: (error) => {
-        console.error('Erreur lors de la déconnexion :', error);
-        this.router.navigate(['/login']);
-      },
-    });
+  async logout(): Promise<void> {
+    try {
+      await this.authService.logout();
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
   }
 }

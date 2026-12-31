@@ -1,72 +1,139 @@
 
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
-  FormBuilder,
-  Validators,
-  ReactiveFormsModule
-} from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../../services/auth.service';
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+import {
+  AuthService,
+  AuthResponse,
+} from '../../../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: './login.html',
-  styleUrl: './login.scss'
+  styleUrl: './login.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
 
-  private fb = inject(FormBuilder);
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
-  loading = false;
-  errorMessage = '';
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
-  loginForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required]
-  });
+  ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('registered') === '1') {
+      this.successMessage.set(
+        'Votre compte a été créé. Connectez-vous pour continuer.'
+      );
+    }
 
-  submit(): void {
-    this.errorMessage = '';
+    this.checkExistingSession();
+  }
 
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
+  /**
+   * Check whether the user already has an authenticated Keycloak session.
+   */
+  private async checkExistingSession(): Promise<void> {
+    this.loading.set(true);
+
+    try {
+      await this.authService.initialize();
+
+      if (this.authService.isLoggedIn()) {
+        this.loadProfileAndRedirect();
+        return;
+      }
+    } catch (error) {
+      console.error('Authentication initialization failed:', error);
+    }
+
+    this.loading.set(false);
+  }
+
+  /**
+   * Redirect the user to the Keycloak login page.
+   */
+  async submit(): Promise<void> {
+    if (this.loading()) {
       return;
     }
 
-    this.loading = true;
+    this.errorMessage.set('');
+    this.loading.set(true);
 
-    this.authService.login({
-      email: this.loginForm.value.email!,
-      password: this.loginForm.value.password!
-    }).subscribe({
-      next: user => {
-        this.loading = false;
+    try {
+      await this.authService.login();
+    } catch (error) {
+      console.error('Login redirection failed:', error);
 
-        if (user.typeCompte === 'ADMIN') {
-          this.router.navigate(['/admin/dashboard']);
-        } else if (user.typeCompte === 'CONDUCTEUR') {
-          if (user.statutVerification === 'EN_ATTENTE') {
-            this.router.navigate(['/conducteur/pending']);
-          } else if (user.statutVerification === 'VERIFIE') {
-            this.router.navigate(['/conducteur/dashboard']);
-          } else {
-            this.router.navigate(['/conducteur/pending']);
-          }
-        } else {
-          this.router.navigate(['/home']);
-        }
-      },
-      error: error => {
-        this.loading = false;
-        this.errorMessage =
-          error.error?.message ||
-          'Adresse e-mail ou mot de passe incorrect.';
-      }
-    });
+      this.loading.set(false);
+
+      this.errorMessage.set(
+        'Impossible de démarrer la connexion. Veuillez réessayer.'
+      );
+    }
+  }
+
+  /**
+   * Retrieve the JibMeak profile from Spring Boot.
+   */
+  private loadProfileAndRedirect(): void {
+    this.loading.set(true);
+
+    this.authService.getCurrentUser()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: user => {
+          this.loading.set(false);
+
+          void this.router.navigateByUrl(
+            this.homeRouteFor(user)
+          );
+        },
+
+        error: error => {
+          console.error('Profile retrieval failed:', error);
+
+          this.loading.set(false);
+
+          this.errorMessage.set(
+            'Impossible de récupérer votre profil.'
+          );
+        },
+      });
+  }
+
+  /**
+   * Redirect according to the JibMeak account type.
+   */
+  private homeRouteFor(user: AuthResponse): string {
+    switch (user.typeCompte) {
+
+      case 'ADMIN':
+        return '/admin/dashboard';
+
+      case 'CONDUCTEUR':
+        return user.statutVerification === 'VERIFIE'
+          ? '/conducteur/dashboard'
+          : '/conducteur/pending';
+
+      default:
+        return '/home';
+    }
   }
 }

@@ -1,64 +1,234 @@
 <div class="dashboard-container">
-  @if (loading) {
-    <div class="loading">
+
+  <!-- LOADING -->
+  @if (loading()) {
+
+    <div class="loading-screen">
       <div class="spinner"></div>
       <p>Chargement de votre espace conducteur...</p>
     </div>
-  } @else if (user) {
-    <header class="dashboard-header">
-      <div>
-        <h1>JibMeak</h1>
-        <p>Espace conducteur</p>
+
+  } @else if (user(); as currentUser) {
+
+    <!-- DASHBOARD -->
+    <div class="dashboard-layout">
+
+      <app-conducteur-sidebar></app-conducteur-sidebar>
+
+      <main class="dashboard-main">
+
+        <header class="dashboard-header">
+
+          <div>
+            <h1>JibMeak</h1>
+            <p>Espace conducteur</p>
+          </div>
+
+          @if (isVerified()) {
+            <span class="verified-badge">
+              <span>✓</span>
+              Compte vérifié
+            </span>
+          }
+
+        </header>
+
+        @if (isVerified()) {
+
+          <!-- VERIFIED DRIVER DASHBOARD -->
+
+          <section class="welcome-section">
+
+            <div>
+              <span class="welcome-label">ESPACE CONDUCTEUR</span>
+
+              <h2>
+                Bonjour {{ currentUser.nomComplet }} 👋
+              </h2>
+
+              <p>
+                Bienvenue dans votre espace conducteur.
+                Retrouvez ici votre activité sur JibMeak.
+              </p>
+            </div>
+
+          </section>
+
+          <!-- STATISTICS -->
+
+          <section class="dashboard-grid">
+
+            @for (stat of stats; track stat.label) {
+
+              <article class="dashboard-card">
+
+                <div class="card-icon">
+                  {{ stat.icon }}
+                </div>
+
+                <div>
+                  <p class="card-label">
+                    {{ stat.label }}
+                  </p>
+
+                  <h3>{{ stat.value }}</h3>
+                </div>
+
+              </article>
+
+            }
+
+          </section>
+
+          <!-- DASHBOARD FEATURES -->
+
+          <section class="features-section">
+
+            <h2>Mon activité</h2>
+
+            <div class="features-grid">
+
+              <article class="feature-card">
+
+                <div class="feature-icon">🚗</div>
+
+                <h3>Mes trajets</h3>
+
+                <p>
+                  Consultez et gérez vos trajets.
+                </p>
+
+                <button disabled>
+                  Prochainement
+                </button>
+
+              </article>
+
+              <article class="feature-card">
+
+                <div class="feature-icon">📦</div>
+
+                <h3>Réservations</h3>
+
+                <p>
+                  Retrouvez les réservations liées à vos trajets.
+                </p>
+
+                <button disabled>
+                  Prochainement
+                </button>
+
+              </article>
+
+              <article class="feature-card">
+
+                <div class="feature-icon">💰</div>
+
+                <h3>Mes revenus</h3>
+
+                <p>
+                  Suivez vos gains et votre activité.
+                </p>
+
+                <button disabled>
+                  Prochainement
+                </button>
+
+              </article>
+
+              <article class="feature-card">
+
+                <div class="feature-icon">👤</div>
+
+                <h3>Mon profil</h3>
+
+                <p>
+                  Consultez vos informations personnelles.
+                </p>
+
+                <div class="profile-email">
+                  {{ currentUser.email }}
+                </div>
+
+              </article>
+
+            </div>
+
+          </section>
+
+        }
+
+      </main>
+
+    </div>
+
+    <!-- PENDING VERIFICATION MODAL -->
+
+    @if (isPending()) {
+
+      <div class="pending-overlay">
+
+        <section
+          class="pending-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pending-title"
+        >
+
+          <div class="pending-icon">
+            <span>⏳</span>
+          </div>
+
+          <span class="pending-label">
+            VÉRIFICATION DU COMPTE
+          </span>
+
+          <h2 id="pending-title">
+            Votre compte est en attente de validation
+          </h2>
+
+          <p class="pending-greeting">
+            Bonjour {{ currentUser.nomComplet }} !
+          </p>
+
+          <p class="pending-description">
+            Votre inscription a bien été reçue.
+            Notre équipe JibMeak doit maintenant vérifier
+            vos informations et vos documents avant
+            d'activer votre compte conducteur.
+          </p>
+
+          <div class="pending-status">
+
+            <span class="status-dot"></span>
+
+            <span>En attente de validation</span>
+
+          </div>
+
+          <div class="pending-divider"></div>
+
+          <p class="pending-information">
+            <strong>Que devez-vous faire ?</strong>
+          </p>
+
+          <p class="pending-description">
+            Aucune action n'est nécessaire de votre part.
+            Vous ne pouvez pas approuver votre propre compte.
+            Notre équipe vous informera lorsque la vérification
+            sera terminée.
+          </p>
+
+          <div class="pending-footer">
+            Merci de votre patience et bienvenue chez JibMeak !
+          </div>
+
+        </section>
+
       </div>
 
-      <button class="logout-button" (click)="logout()">
-        Déconnexion
-      </button>
-    </header>
+    }
 
-    <main class="dashboard-content">
-      <section class="welcome-section">
-        <h2>Bonjour {{ user.nomComplet }} 👋</h2>
-        <p>Bienvenue dans votre espace conducteur.</p>
-      </section>
-
-      <section class="verification-card">
-        <div class="status-icon">✓</div>
-        <div>
-          <h3>Compte vérifié</h3>
-          <p>Votre compte conducteur est validé. Vous pouvez accéder à votre espace.</p>
-        </div>
-      </section>
-
-      <section class="dashboard-grid">
-        <article class="dashboard-card">
-          <div class="card-icon">🚗</div>
-          <h3>Mes trajets</h3>
-          <p>Consultez et gérez vos trajets.</p>
-          <button disabled>Prochainement</button>
-        </article>
-
-        <article class="dashboard-card">
-          <div class="card-icon">📦</div>
-          <h3>Réservations</h3>
-          <p>Retrouvez les réservations liées à vos trajets.</p>
-          <button disabled>Prochainement</button>
-        </article>
-
-        <article class="dashboard-card">
-          <div class="card-icon">💰</div>
-          <h3>Mes revenus</h3>
-          <p>Suivez vos gains et votre activité.</p>
-          <button disabled>Prochainement</button>
-        </article>
-
-        <article class="dashboard-card">
-          <div class="card-icon">👤</div>
-          <h3>Mon profil</h3>
-          <p>Consultez vos informations personnelles.</p>
-          <p class="profile-email">{{ user.email }}</p>
-        </article>
-      </section>
-    </main>
   }
+
 </div>

@@ -1,56 +1,96 @@
 
-<div class="login-container">
-  <div class="login-card">
-
-    <div class="login-header">
-      <h1>Bienvenue sur JibMeak</h1>
-      <p>Connectez-vous à votre compte</p>
+<main class="page">
+  <aside class="hero">
+    <div class="art" aria-hidden="true">
+      <img src="assets/images/login-art.webp" alt="">
+      <span class="ping" style="left:55.5%;top:53%"></span>
+      <span class="ping" style="left:75%;top:74%;animation-delay:.6s"></span>
+      <span class="ping" style="left:55%;top:86%;animation-delay:1.2s"></span>
     </div>
 
-    <form [formGroup]="loginForm" (ngSubmit)="submit()">
+    <div class="intro">
+      <p class="logo">📦 JibMeak <i></i> <span lang="ar" dir="rtl">جيب معاك</span></p>
+      <h2>Un trajet, plusieurs possibilités, un service rendu.</h2>
+      <ul>
+        <li>📦 Envoi de colis interurbain</li>
+        <li>🛒 Achat à la demande</li>
+        <li>📍 Suivi GPS en temps réel</li>
+        <li>🇲🇦 Communauté 100% Maroc</li>
+      </ul>
+    </div>
+  </aside>
 
-      <div class="form-group">
-        <label>Adresse e-mail</label>
-        <input
-          type="email"
-          formControlName="email"
-          placeholder="exemple@email.com"
-          autocomplete="email">
-        @if (
-          loginForm.get('email')?.touched &&
-          loginForm.get('email')?.invalid
-          ) {
-          <small>Veuillez saisir une adresse e-mail valide.</small>
-        }
-      </div>
+  <section class="side" aria-labelledby="login-title">
+    <nav class="topbar" aria-label="Langue et aide">
+      <span><strong>FR</strong> | <button type="button" disabled title="Bientôt disponible">AR</button></span>
+      <a routerLink="/contact">❔ Aide &amp; Contact</a>
+    </nav>
 
-      <div class="form-group">
-        <label>Mot de passe</label>
-        <input
-          type="password"
-          formControlName="password"
-          placeholder="Votre mot de passe"
-          autocomplete="current-password">
-      </div>
+    <div class="card">
+      <span class="badge" aria-hidden="true">📦</span>
 
-      @if (errorMessage) {
-        <div class="error-message">
-          {{ errorMessage }}
+      <h1 id="login-title">
+        Bienvenue sur JibMeak |
+        <span lang="ar" dir="rtl">جيب معاك</span>
+      </h1>
+
+      <p class="lead">
+        Plateforme collaborative de livraison et d’achat
+      </p>
+
+      <nav class="tabs" aria-label="Compte">
+        <span aria-current="page">Se connecter</span>
+        <a routerLink="/register">S’inscrire</a>
+      </nav>
+
+      @if (successMessage()) {
+        <div class="alert" role="status">
+          {{ successMessage() }}
         </div>
       }
 
-      <button type="submit" [disabled]="loading">
-        {{ loading ? 'Connexion en cours...' : 'Se connecter' }}
+      @if (errorMessage()) {
+        <div class="alert" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <div class="login-info">
+        <p>
+          Connectez-vous à votre espace JibMeak en toute sécurité.
+        </p>
+
+        <p>
+          Votre authentification est protégée par Keycloak.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="primary"
+        (click)="submit()"
+        [disabled]="loading()">
+
+        {{ loading()
+        ? 'Redirection en cours…'
+        : 'Se connecter à mon espace'
+        }}
       </button>
 
-    </form>
+      <ul class="roles" aria-label="Profils disponibles">
+        <li>Client 📦</li>
+        <li>Conducteur 🚗</li>
+        <li>Destinataire 📍</li>
+      </ul>
 
-    <div class="login-footer">
-      <p>
-        Vous n'avez pas encore de compte ?
-        <a routerLink="/register">Créer un compte</a>
+      <p class="signup">
+        Nouveau ici ?
+        <a routerLink="/register">Créer un compte en 1 minute</a>
       </p>
     </div>
 
-  </div>
-</div>
+    <footer>
+      🔒 Connexion sécurisée • Homologué CNDP (Loi 09-08)
+    </footer>
+  </section>
+</main>

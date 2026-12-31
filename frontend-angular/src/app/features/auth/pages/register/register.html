@@ -1,145 +1,85 @@
-
-<div class="register-container">
-  <div class="register-card">
-
-    <div class="register-header">
-      <h1>Créer un compte JibMeak</h1>
-      <p>Rejoignez notre communauté et voyagez autrement.</p>
+<main class="page">
+  <aside class="hero">
+    <div class="art" aria-hidden="true">
+      <img src="assets/images/login-art.webp" alt="">
+      <span class="ping" style="left:55.5%;top:53%"></span>
+      <span class="ping" style="left:75%;top:74%;animation-delay:.6s"></span>
+      <span class="ping" style="left:55%;top:86%;animation-delay:1.2s"></span>
     </div>
+    <div class="intro">
+      <p class="logo">📦 JibMeak <i></i> <span lang="ar" dir="rtl">جيب معاك</span></p>
+      <h2>Un trajet, plusieurs possibilités, un service rendu.</h2>
+      <ul>
+        <li>📦 Envoi de colis interurbain</li><li>🛒 Achat à la demande</li>
+        <li>📍 Suivi GPS en temps réel</li><li>🇲🇦 Communauté 100% Maroc</li>
+      </ul>
+    </div>
+  </aside>
 
-    <form [formGroup]="registerForm" (ngSubmit)="submit()">
+  <section class="side" aria-labelledby="register-title">
+    <nav class="topbar" aria-label="Langue et aide">
+      <span><strong>FR</strong> | <button type="button" disabled title="Bientôt disponible">AR</button></span>
+      <a routerLink="/contact">❔ Aide &amp; Contact</a>
+    </nav>
 
-      <div class="form-group">
-        <label>Type de compte</label>
-        <select
-          formControlName="typeCompte"
-          (change)="onTypeChange()">
-          <option value="CLIENT">Client</option>
-          <option value="CONDUCTEUR">Conducteur</option>
-        </select>
-      </div>
+    <div class="card">
+      <h1 id="register-title">Créer un compte JibMeak</h1>
+      <p class="lead">Rejoignez notre communauté et voyagez autrement.</p>
 
-      <div class="form-group">
-        <label>Nom complet</label>
-        <input
-          type="text"
-          formControlName="nomComplet"
-          placeholder="Prénom et nom">
-      </div>
-
-      <div class="form-group">
-        <label>Adresse e-mail</label>
-        <input
-          type="email"
-          formControlName="email"
-          placeholder="exemple@email.com">
-      </div>
-
-      <div class="form-group">
-        <label>Téléphone</label>
-        <input
-          type="tel"
-          formControlName="telephone"
-          placeholder="+212 6XXXXXXXX">
-      </div>
-
-      <div class="form-group">
-        <label>Mot de passe</label>
-        <input
-          type="password"
-          formControlName="password"
-          placeholder="Minimum 8 caractères">
-      </div>
-
-      <div class="form-group">
-        <label>Confirmer le mot de passe</label>
-        <input
-          type="password"
-          formControlName="confirmPassword"
-          placeholder="Confirmer votre mot de passe">
-      </div>
-
-      @if (isConducteur) {
-        <div class="driver-section">
-          <h2>Informations du conducteur</h2>
-          <p>Ces informations seront vérifiées par notre équipe.</p>
-
-          <div class="form-group">
-            <label>URL de la pièce d'identité</label>
-            <input
-              type="url"
-              formControlName="pieceIdentiteUrl"
-              placeholder="https://...">
-          </div>
-
-          <div class="form-group">
-            <label>URL du permis de conduire</label>
-            <input
-              type="url"
-              formControlName="permisUrl"
-              placeholder="https://...">
-          </div>
-
-          <div class="form-group">
-            <label>Marque du véhicule</label>
-            <input
-              type="text"
-              formControlName="vehiculeMarque"
-              placeholder="Exemple : Renault">
-          </div>
-
-          <div class="form-group">
-            <label>Modèle du véhicule</label>
-            <input
-              type="text"
-              formControlName="vehiculeModele"
-              placeholder="Exemple : Clio">
-          </div>
-
-          <div class="form-group">
-            <label>Immatriculation</label>
-            <input
-              type="text"
-              formControlName="plaque"
-              placeholder="Numéro d'immatriculation">
-          </div>
-
-          <div class="form-group">
-            <label>Capacité maximale (kg)</label>
-            <input
-              type="number"
-              formControlName="capaciteMaxKg"
-              min="1"
-              placeholder="Exemple : 500">
-          </div>
-
-          <div class="pending-notice">
-            Votre compte conducteur sera en attente de vérification
-            après votre inscription.
-          </div>
-        </div>
-      }
-
-      @if (errorMessage) {
-        <div class="error-message">
-          {{ errorMessage }}
-        </div>
-      }
-
-      <button
-        type="submit"
-        [disabled]="loading">
-        {{ loading ? 'Inscription en cours...' : 'Créer mon compte' }}
-      </button>
-
-    </form>
-
-    <div class="register-footer">
-      <p>
-        Vous avez déjà un compte ?
+      <nav class="tabs" aria-label="Compte">
         <a routerLink="/login">Se connecter</a>
-      </p>
+        <span aria-current="page">S’inscrire</span>
+      </nav>
+
+      @if (errorMessage()) {
+        <div class="alert" role="alert">{{ errorMessage() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (step() === 1) {
+          <div class="types" role="radiogroup" aria-label="Type de compte">
+            <label><input type="radio" formControlName="typeCompte" value="CLIENT"> Client 📦</label>
+            <label><input type="radio" formControlName="typeCompte" value="CONDUCTEUR"> Conducteur 🚗</label>
+          </div>
+
+          <div class="grid" formGroupName="account">
+            @for (f of accountFields; track f.name) {
+              <label class="item" [class.item--wide]="f.wide">
+                {{ f.label }}
+                <span class="field" [class.field--invalid]="isInvalid('account.' + f.name)">
+                  <input [type]="f.type" [formControlName]="f.name" [placeholder]="f.hint" [attr.autocomplete]="f.auto">
+                </span>
+                @if (isInvalid('account.' + f.name)) { <small>{{ f.error }}</small> }
+                @else if (f.name === 'confirmPassword' && mismatch) { <small>Les mots de passe ne correspondent pas.</small> }
+              </label>
+            }
+          </div>
+        } @else {
+          <div class="grid" formGroupName="driver">
+            @for (f of driverFields; track f.name) {
+              <label class="item">
+                {{ f.label }}
+                <span class="field" [class.field--invalid]="isInvalid('driver.' + f.name)">
+                  <input [type]="f.type" [formControlName]="f.name" [placeholder]="f.hint">
+                </span>
+                @if (isInvalid('driver.' + f.name)) { <small>Champ obligatoire ou invalide.</small> }
+              </label>
+            }
+          </div>
+          <p class="notice">Votre compte conducteur sera vérifié par notre équipe après l’inscription.</p>
+          <button type="button" class="back" (click)="step.set(1)">← Retour</button>
+        }
+
+        <button type="submit" class="primary" [disabled]="loading()">
+          @if (loading()) { Inscription en cours… }
+          @else if (type() === 'CONDUCTEUR' && step() === 1) { Continuer }
+          @else { Créer mon compte }
+        </button>
+      </form>
+
+      <p class="signup">Vous avez déjà un compte ? <a routerLink="/login">Se connecter</a></p>
     </div>
 
-  </div>
-</div>
+    <footer>🔒 Connexion sécurisée</footer>
+  </section>
+</main>

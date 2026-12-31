@@ -1,14 +1,21 @@
 package com.jibmeak.utilisateur.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
-import lombok.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "utilisateur")
 @Inheritance(strategy = InheritanceType.JOINED)
-@Getter @Setter @NoArgsConstructor @SuperBuilder
+@Getter
+@Setter
+@NoArgsConstructor
+@SuperBuilder
 public abstract class Utilisateur {
 
     @Id
@@ -26,8 +33,11 @@ public abstract class Utilisateur {
     @Column(name = "keycloak_id", nullable = false, unique = true, updatable = false)
     private String keycloakId;
 
+    @Builder.Default
     private String statut = "ACTIF";
+
     private boolean emailVerifie;
+
     private LocalDateTime dateCreation;
 
     @PrePersist

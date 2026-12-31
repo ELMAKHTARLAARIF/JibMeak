@@ -2,6 +2,7 @@
 package com.jibmeak.utilisateur.service;
 
 import com.jibmeak.utilisateur.entity.Conducteur;
+import com.jibmeak.utilisateur.entity.statut.StatutVerification;
 import com.jibmeak.utilisateur.repository.ConducteurRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -24,7 +25,7 @@ public class ConducteurVerificationService {
                         "Conducteur introuvable."
                 ));
 
-        conducteur.setStatutVerification("VERIFIE");
+        conducteur.setStatutVerification(StatutVerification.VERIFIE);
 
         return conducteurRepository.save(conducteur);
     }
@@ -36,7 +37,7 @@ public class ConducteurVerificationService {
                         "Conducteur introuvable."
                 ));
 
-        conducteur.setStatutVerification("REFUSE");
+        conducteur.setStatutVerification(StatutVerification.REJETE);
 
         return conducteurRepository.save(conducteur);
     }

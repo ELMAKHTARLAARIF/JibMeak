@@ -1,25 +1,26 @@
+
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService, AuthResponse } from '../../../../services/auth.service';
 
 @Component({
   selector: 'app-pending',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: './pending.html',
   styleUrl: './pending.css'
 })
 export class PendingComponent implements OnInit {
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   user: AuthResponse | null = null;
   loading = true;
 
   ngOnInit(): void {
     this.authService.getCurrentUser().subscribe({
-      next: user => {
+      next: (user) => {
         this.loading = false;
 
         if (user.typeCompte !== 'CONDUCTEUR') {
@@ -32,24 +33,21 @@ export class PendingComponent implements OnInit {
           return;
         }
 
-        if (user.statutVerification === 'REFUSE') {
-          this.user = user;
-          return;
-        }
-
         this.user = user;
       },
-      error: () => {
+      error: (error) => {
         this.loading = false;
+        console.error('Unable to load current user:', error);
         this.router.navigate(['/login']);
       }
     });
   }
 
-  logout(): void {
-    this.authService.logout().subscribe({
-      next: () => this.router.navigate(['/login']),
-      error: () => this.router.navigate(['/login'])
-    });
+  async logout(): Promise<void> {
+    try {
+      await this.authService.logout();
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
   }
 }

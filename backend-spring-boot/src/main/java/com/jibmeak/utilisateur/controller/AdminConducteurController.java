@@ -2,6 +2,7 @@
 package com.jibmeak.utilisateur.controller;
 
 import com.jibmeak.utilisateur.entity.Conducteur;
+import com.jibmeak.utilisateur.entity.statut.StatutVerification;
 import com.jibmeak.utilisateur.repository.ConducteurRepository;
 import com.jibmeak.utilisateur.service.ConducteurVerificationService;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,7 @@ public class AdminConducteurController {
     @GetMapping("/en-attente")
     public ResponseEntity<List<Conducteur>> conducteursEnAttente() {
         return ResponseEntity.ok(
-                conducteurRepository.findByStatutVerification("EN_ATTENTE")
+                conducteurRepository.findByStatutVerification(StatutVerification.EN_ATTENTE.name())
         );
     }
 

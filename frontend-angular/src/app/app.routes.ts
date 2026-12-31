@@ -1,8 +1,10 @@
+
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/guards/auth.guard';
 import { conducteurGuard } from './guards/conducteur.guard';
 import { adminGuard } from './guards/admin.guard';
+import { pendingGuard } from './guards/pending.guard';
 
 export const routes: Routes = [
   {
@@ -38,7 +40,7 @@ export const routes: Routes = [
   },
   {
     path: 'conducteur/pending',
-    canActivate: [authGuard],
+    canActivate: [pendingGuard],
     loadComponent: () =>
       import('./features/conducteur/pages/pending/pending')
         .then(m => m.PendingComponent),
